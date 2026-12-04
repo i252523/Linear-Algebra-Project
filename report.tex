@@ -1,0 +1,448 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=0.62in,headheight=14pt,footskip=22pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,colortbl}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\definecolor{fastblue}{HTML}{087E9B}
+\definecolor{dark}{HTML}{20313A}
+\hypersetup{colorlinks=true,linkcolor=fastblue,urlcolor=fastblue,citecolor=fastblue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{leftmargin=*,nosep}
+\setlist[enumerate]{leftmargin=*,nosep}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\titleformat{\section}{\large\bfseries\color{black}}{\thesection.}{0.45em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black}}{\thesubsection}{0.45em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Linear Algebra Project}
+\rhead{\small FAST--NUCES Islamabad}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\arrayrulecolor{black!65}
+\setlength{\arrayrulewidth}{0.65pt}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]\draw[black!55,line width=0.45pt] ([xshift=10mm,yshift=-10mm]current page.north west) rectangle ([xshift=-10mm,yshift=10mm]current page.south east);\end{tikzpicture}}
+\newcommand{\key}[1]{\textbf{#1}}
+\newcommand{\smallfig}[2]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth,height=0.25\textheight,keepaspectratio]{figures/#2}\end{figure}}
+\newcommand{\smallfigshort}[2]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth,height=0.16\textheight,keepaspectratio]{figures/#2}\end{figure}}
+\begin{document}
+% PAGE 1: COVER
+\thispagestyle{empty}
+\vspace*{0.55in}
+\begin{center}
+{\Large\bfseries National University of Computer and Emerging Sciences}\\[2pt]
+{\large FAST Islamabad Campus}\\[0.35in]
+{\color{fastblue}\rule{0.78\linewidth}{1.2pt}}\\[0.28in]
+{\large\bfseries Linear Algebra}\\[4pt]
+{\normalsize Semester Project Report}\\[0.28in]
+{\LARGE\bfseries\color{black} Linear Regression}\\[3pt]
+{\LARGE\bfseries\color{black} \& the Rayleigh Quotient}\\[0.22in]
+{\color{fastblue}\rule{0.55\linewidth}{0.8pt}}\\[0.35in]
+\begin{tabular}{|>{\bfseries}p{1.55in}|p{3.6in}|}\hline
+Course & Linear Algebra -- Fall 2026\\
+Department & Software Engineering\\
+Section & SE-C\\\hline
+\end{tabular}\\[0.38in]
+{\large\bfseries Submitted By}\\[8pt]
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{No.} & \textbf{Student Name} & \textbf{Roll Number}\\
+\hline
+1 & Muhammad Ahmed Butt & 25i-3010\\
+2 & Bismah Chaudhry & 25i-2079\\
+3 & Hafza Naz & 25i-2086\\
+4 & Rabbia Akhtar & 25i-2523\\
+\hline
+\end{tabular}\\[0.4in]
+{\small\color{dark}A practical study of least squares, eigenvalue methods and their machine-learning applications.}
+\end{center}
+\vfill
+\begin{center}{\small\color{gray}FAST--NUCES Islamabad Campus \quad | \quad 2026}\end{center}
+\newpage
+
+% PAGE 2: CONTENTS + OVERVIEW
+\section*{Contents}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+Project overview & 2\\
+Part A: Linear Regression & 3\\
+\quad A1. Data preparation & 3\\
+\quad A2. Normal equations and conditioning & 4\\
+\quad A3. QR decomposition & 4\\
+\quad A4. Gradient descent & 5\\
+\quad A5. Comparison with scikit-learn & 6\\
+\quad A6. Geometric interpretation and diagnostics & 7\\
+Part B: Rayleigh Quotient and its applications & 8\\
+\quad B1--B2. Properties and eigenvalue algorithms & 8\\
+\quad B3--B4. PCA and Fisher LDA & 9\\
+\quad B5. Spectral graph partitioning & 10\\
+Conclusion and references & 10\\
+\end{tabularx}
+\vspace{4pt}
+\section*{List of Figures}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+Auto MPG feature correlations & 3\\
+Gradient descent learning rates & 5\\
+Regression diagnostics & 7\\
+Rayleigh quotient experiments & 8\\
+Rayleigh quotient quadratic accuracy & 8\\
+Power iteration and RQI convergence & 8\\
+PCA and LDA projections & 9\\
+Spectral graph partition & 10\\
+\end{tabularx}
+\section*{List of Tables}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+Table 1. Auto MPG summary statistics & 3\\
+Table 2. Feature correlations with MPG & 3\\
+Table 3. Regression coefficients & 6\\
+Table 4. Regression performance and fitting time & 6\\
+Table 5. Effect of neighbourhood size & 10\\
+\end{tabularx}
+\section*{Project overview}
+This project applies linear algebra to two real datasets.
+
+\key{Part A} uses the Auto MPG dataset to predict a car's fuel efficiency. We implement linear regression using normal equations, QR decomposition and gradient descent, then compare the results with scikit-learn.
+
+\key{Part B} studies the Rayleigh quotient and eigenvalue algorithms. We use these ideas in PCA, Fisher's Linear Discriminant Analysis (LDA) and spectral graph partitioning on the Wine dataset.
+
+All experiments use NumPy for the main calculations. Library routines are used only to verify results. Random experiments use seed 42.
+
+\section*{Main results at a glance}
+\begin{itemize}
+\item Regression test score: $R^2=0.7923$ and RMSE $=3.2561$ MPG.
+\item Standardisation reduces the gradient-descent Hessian condition number from $7.8\times10^9$ to about $150.4$.
+\item PCA's first three components explain $66.5\%$ of the Wine data variance.
+\item The spectral partition for $k=10$ agrees with the two true classes for $96.9\%$ of the selected samples.
+\end{itemize}
+\newpage
+
+% PAGE 3: PART A A1 A2
+\section{Part A: Linear Regression}
+\subsection{A1. Data preparation}
+We used the Auto MPG dataset to predict how many miles a car can travel per gallon of fuel (MPG). It contains 398 cars and 9 columns. Six cars had no horsepower value, so we removed those rows. We used the remaining 392 cars. We removed the car-name column because it identifies the car but does not help our numerical model.
+
+\textbf{Categorical data.} The \texttt{origin} column has three categories: USA, Japan and Europe. We converted it to dummy variables and kept Japan and USA, using Europe as the baseline. Keeping all three dummy columns together with an intercept would create the dummy-variable trap because
+\[
+d_{\rm Europe}+d_{\rm Japan}+d_{\rm USA}=1.
+\]
+This makes the design matrix rank-deficient. The smallest singular value was $1.1\times10^{-14}$ with all three dummy columns; after dropping one, it was $0.718$.
+
+\textbf{Split and scaling.} We used an 80/20 train-test split (313 training rows and 79 test rows), with random state 42. Each feature was standardised using only the training mean and standard deviation:
+\[
+x'=\frac{x-\mu_{\rm train}}{\sigma_{\rm train}}.
+\]
+This avoids data leakage from the test set. We then added a column of ones for the intercept.
+
+\smallfig{0.52}{A_corr_heatmap.png}
+\captionof{figure}{Correlation heatmap of Auto MPG features. Weight, displacement, horsepower and cylinders are strongly related.}
+
+
+\textbf{Data summary.} The original table has 398 rows and 9 columns. Only \texttt{horsepower} has missing values (6); every other column has 0 missing values. After cleaning, 392 rows remain.
+
+\begin{table}[H]\centering\tiny
+\caption{Summary statistics for numeric columns (before cleaning)}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{|l|r|r|r|r|r|r|r|r|}
+\hline
+Column & Count & Mean & Std. dev. & Min & 25\% & Median & 75\% & Max\\\hline
+MPG & 398 & 23.515 & 7.816 & 9.0 & 17.50 & 23.00 & 29.00 & 46.6\\
+Cylinders & 398 & 5.455 & 1.701 & 3 & 4 & 4 & 8 & 8\\
+Displacement & 398 & 193.426 & 104.270 & 68 & 104.25 & 148.50 & 262.00 & 455\\
+Horsepower & 392 & 104.469 & 38.491 & 46 & 75 & 93.50 & 126 & 230\\
+Weight & 398 & 2970.425 & 846.842 & 1613 & 2223.75 & 2803.50 & 3608 & 5140\\
+Acceleration & 398 & 15.568 & 2.758 & 8.0 & 13.825 & 15.50 & 17.175 & 24.8\\
+Model year & 398 & 76.010 & 3.698 & 70 & 73 & 76 & 79 & 82\\\hline
+\end{tabular}}
+\end{table}
+
+\textbf{Correlation with MPG.} The strongest negative correlations are weight, displacement, horsepower and cylinders. Their strong relationships with one another also indicate multicollinearity.
+
+\begin{table}[H]\centering\scriptsize
+\caption{Correlation of each model feature with MPG}
+\begin{tabular}{|l|r|l|r|}
+\hline
+Feature & Correlation & Feature & Correlation\\\hline
+Weight & -0.8322 & Model year & 0.5805\\
+Displacement & -0.8051 & Origin Japan & 0.4515\\
+Horsepower & -0.7784 & Acceleration & 0.4233\\
+Cylinders & -0.7776 & Origin USA & -0.5652\\\hline
+\end{tabular}
+\end{table}
+\newpage
+\subsection{A2. Normal equations and conditioning}
+Linear regression chooses coefficients $\theta$ to minimise the squared error:
+\[
+f(\theta)=\|X\theta-y\|_2^2.
+\]
+Differentiating and setting the gradient to zero gives
+\[
+\nabla f(\theta)=2X^\top X\theta-2X^\top y=0
+\quad\Longrightarrow\quad
+\boxed{X^\top X\theta=X^\top y.}
+\]
+We solved this system with \texttt{np.linalg.solve}; we did not calculate a matrix inverse.
+
+\textbf{Conditioning.} The measured condition numbers were
+\[
+\kappa(X)=12.262,\qquad \kappa(X^\top X)=150.367.
+\]
+This is expected because forming $X^\top X$ squares the condition number:
+$\kappa(X^\top X)=\kappa(X)^2$. This can reduce numerical accuracy when features are highly correlated. QR is generally safer because it avoids forming $X^\top X$.
+% A2 and A3 are presented together.
+\subsection{A3. QR decomposition}
+We implemented Modified Gram--Schmidt to factor the design matrix as
+\[
+X=QR,\qquad Q^\top Q=I.
+\]
+The least-squares problem then becomes the triangular system
+\[
+R\theta=Q^\top y,
+\]
+which we solve using back substitution. The checks were:
+\[
+\|Q^\top Q-I\|_F=3.1\times10^{-15},\quad
+\|QR-X\|_F=5.7\times10^{-15}.
+\]
+The QR coefficients differed from the normal-equation coefficients by only $2.2\times10^{-14}$.
+
+\newpage
+\subsection{A4. Gradient descent}
+For the average squared loss
+\[
+J(\theta)=\frac{1}{2n}\|X\theta-y\|_2^2,
+\qquad
+\nabla J(\theta)=\frac{1}{n}X^\top(X\theta-y),
+\]
+we update the coefficients by
+\[
+\theta_{k+1}=\theta_k-\eta\nabla J(\theta_k).
+\]
+For the standardised data, $\lambda_{\max}(H)=4.899$, where
+$H=X^\top X/n$. Therefore gradient descent converges when
+\[
+0<\eta<\frac{2}{\lambda_{\max}(H)}=0.408.
+\]
+Our four tested learning rates were $0.01$, $0.05$, $0.1$ and $0.3$. We also tested values just below and above the theoretical limit: the below-limit run decreased, while the above-limit run diverged. With $\eta=0.3$, the loss reached the optimum closely.
+
+\smallfig{0.78}{A_gd_learning_rates.png}
+\captionof{figure}{Loss for different learning rates. A suitable step size gives stable convergence; an excessive step size causes divergence.}
+
+\textbf{Why standardise?} Without scaling, the Hessian condition number was $7.8\times10^9$. After standardisation it was about $150.4$. With the same iteration budget, the standardised run reached a loss gap below $0.01$ in 120 iterations; the unstandardised run did not reach this gap within 5,000 iterations. Standardisation therefore makes gradient descent much faster and more stable.
+\newpage
+
+% PAGE 5: A5 A6 + scenarios
+\newpage
+\subsection{A5. Comparison with scikit-learn}
+We checked our three methods against scikit-learn. All four methods gave almost the same coefficients and test results.
+
+\begin{table}[H]\centering\scriptsize
+\caption{Intercept and fitted coefficients}
+\begin{tabular}{|l|r|r|r|r|}
+\hline
+Parameter & Normal Eq. & QR & Gradient Descent & scikit-learn\\\hline
+Intercept & 23.5994 & 23.5994 & 23.5994 & 23.5994\\
+Cylinders & -0.5808 & -0.5808 & -0.5808 & -0.5808\\
+Displacement & 1.9898 & 1.9898 & 1.9898 & 1.9898\\
+Horsepower & -0.8264 & -0.8264 & -0.8264 & -0.8264\\
+Weight & -5.3937 & -5.3937 & -5.3937 & -5.3937\\
+Acceleration & 0.1187 & 0.1187 & 0.1187 & 0.1187\\
+Model year & 2.8892 & 2.8892 & 2.8892 & 2.8892\\
+Origin Japan & 0.1325 & 0.1325 & 0.1325 & 0.1325\\
+Origin USA & -1.3756 & -1.3756 & -1.3756 & -1.3756\\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\scriptsize
+\caption{Test performance, coefficient difference and fitting time}
+\begin{tabular}{|l|r|r|r|r|}
+\hline
+Measure & Normal Eq. & QR & Gradient Descent & scikit-learn\\\hline
+Maximum coefficient difference & $6.97\!\times\!10^{-14}$ & $5.42\!\times\!10^{-14}$ & $2.57\!\times\!10^{-9}$ & 0\\
+Test MSE & 10.6023 & 10.6023 & 10.6023 & 10.6023\\
+Test RMSE & 3.2561 & 3.2561 & 3.2561 & 3.2561\\
+Test MAE & 2.4620 & 2.4620 & 2.4620 & 2.4620\\
+Test $R^2$ & 0.7923 & 0.7923 & 0.7923 & 0.7923\\
+Fit time (ms) & 0.196 & 0.332 & 28.295 & 33.318\\\hline
+\end{tabular}
+\end{table}
+The maximum coefficient differences from scikit-learn were $7.0\times10^{-14}$ for normal equations, $5.4\times10^{-14}$ for QR and $2.6\times10^{-9}$ for gradient descent. Small differences come from floating-point rounding and the stopping tolerance. Fitting times are from one run and can change with the computer and system load.
+
+\newpage
+\subsection{A6. Projection, residuals and interpretation}
+The fitted values $\hat y=X\hat\theta$ are the orthogonal projection of $y$ onto the column space of $X$. The residual is $r=y-\hat y$, and the normal equations give
+\[
+X^\top r=0.
+\]
+Numerically, $\|X^\top r\|=2.1\times10^{-12}$, confirming residual orthogonality.
+
+\smallfig{0.88}{A_diagnostics.png}
+\captionof{figure}{Actual versus predicted MPG and residuals versus predicted MPG.}
+
+The residual plot has a U-shaped pattern and a wider spread at higher predictions. This suggests that a straight-line model does not capture every pattern in the data. The model also tends to under-predict very fuel-efficient cars.
+
+\textbf{Coefficient interpretation.} Since features are standardised, a coefficient represents the MPG change for a one-standard-deviation increase in that feature, with other features fixed. The three largest coefficients are weight ($-5.39$), model year ($+2.89$) and displacement ($+1.99$). In this model, a one-standard-deviation increase in weight is associated with about 5.39 fewer MPG, while a one-standard-deviation increase in model year is associated with about 2.89 more MPG, keeping the other features fixed. Displacement has a positive fitted coefficient even though its simple correlation with MPG is negative. This happens because displacement is strongly related to weight, horsepower and cylinders; a regression coefficient measures the effect after controlling for the other features.
+
+\textbf{Scenario takeaways (Part A).}
+\begin{itemize}
+\item If features are highly correlated or $X^\top X$ is poorly conditioned, prefer QR over normal equations.
+\item If gradient descent diverges, reduce the learning rate; also check feature scaling.
+\item If residuals show a clear curve, a linear model may be too simple; consider a suitable transformation or nonlinear terms.
+\item If a coefficient has an unexpected sign, check multicollinearity before interpreting it as an independent effect.
+\end{itemize}
+\newpage
+
+% PAGE 6: B1 B2
+\newpage
+\section{Part B: Rayleigh Quotient and Eigenvalue Methods}
+We standardised the Wine dataset (178 samples, 13 features and 3 classes). Its covariance matrix is
+\[
+C=\frac{1}{n-1}X^\top X.
+\]
+
+\subsection{B1. Rayleigh quotient properties}
+For a symmetric matrix $A$ and nonzero vector $x$, the Rayleigh quotient is
+\[
+R(A,x)=\frac{x^\top Ax}{x^\top x}.
+\]
+Writing $x$ in an orthonormal eigenvector basis shows that $R(A,x)$ is a weighted average of the eigenvalues. Therefore
+\[
+\boxed{\lambda_{\min}(A)\leq R(A,x)\leq\lambda_{\max}(A).}
+\]
+The stationary points of $R(A,x)$ are eigenvectors of $A$. Indeed,
+\[
+\nabla R(A,x)=\frac{2}{x^\top x}\big(Ax-R(A,x)x\big),
+\]
+which is zero exactly when $Ax=R(A,x)x$.
+
+\begin{figure}[H]\centering
+\begin{minipage}{0.48\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.12\textheight,keepaspectratio]{figures/B_rq_histogram.png}
+\captionof{figure}{Random Rayleigh quotients stay within the eigenvalue bounds.}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\centering
+\includegraphics[width=\linewidth,height=0.12\textheight,keepaspectratio]{figures/B_quadratic_accuracy.png}
+\captionof{figure}{Quadratic accuracy test.}
+\end{minipage}
+\end{figure}
+We also tested quadratic accuracy. If $v$ is an eigenvector and $x=v+\varepsilon w$, the first-order error cancels and $|R(A,x)-\lambda|=O(\varepsilon^2)$. The measured log-log slope was $2.004$.
+
+\subsection{B2. Power iteration and RQI}
+\textbf{Power iteration} repeatedly computes $x_{k+1}=Ax_k/\|Ax_k\|$ and estimates the eigenvalue using $R(A,x_k)$. Its eigenvector error decreases linearly, with a rate governed by $|\lambda_2/\lambda_1|$. In our experiment this ratio was $0.5306$, and the observed eigenvalue-error ratio was about $0.2816$ (approximately its square).
+
+\textbf{Rayleigh quotient iteration (RQI)} solves
+\[
+(A-R(A,x_k)I)y=x_k
+\]
+and normalises $y$. For a symmetric matrix, once it is close to an eigenvector, RQI has cubic local convergence. It needs a linear solve at each step.
+
+\smallfig{0.48}{B_convergence.png}
+\captionof{figure}{Convergence comparison for power iteration and RQI.}
+
+In our experiment, power iteration found the largest eigenvalue $4.7324$. RQI from the same random starting vector converged to $0.858$, not the largest eigenvalue. Different starting vectors reached different eigenvalues. Starting RQI after three power iterations made it converge to the largest eigenvalue in five further steps.
+\newpage
+
+% PAGE 7: PCA LDA
+\newpage
+\subsection{B3. PCA as Rayleigh quotient maximisation}
+For centred data and a unit direction $w$, the variance of the projected data is
+\[
+\frac{\|Xw\|^2}{n-1}=w^\top Cw=R(C,w).
+\]
+Therefore, the first principal component is the eigenvector associated with the largest eigenvalue of $C$. We found later components by deflation:
+\[
+C\leftarrow C-\lambda vv^\top.
+\]
+This removes the contribution of the component already found. Our first three eigenvalues were $4.7324$, $2.5111$ and $1.4542$. They explain $36.2\%$, $19.2\%$ and $11.1\%$ of the variance, or $66.5\%$ together. These results agree with scikit-learn: the absolute cosine similarity $|\cos\theta|$ was 1.000 for all three component directions.
+
+\subsection{B4. Fisher's Linear Discriminant Analysis}
+PCA finds directions of high overall variance without using class labels. LDA uses the labels and finds directions that separate classes.
+
+We formed the within-class scatter $S_W$ and between-class scatter $S_B$. Fisher's criterion is
+\[
+J(w)=\frac{w^\top S_Bw}{w^\top S_Ww}.
+\]
+Its stationary directions satisfy the generalised eigenvalue problem
+\[
+S_Bw=\lambda S_Ww.
+\]
+To solve it as a symmetric eigenvalue problem, we used the Cholesky factorisation $S_W=LL^\top$ and the substitution $u=L^\top w$. This gives
+\[
+L^{-1}S_BL^{-\top}u=\lambda u.
+\]
+We used triangular solves rather than explicitly calculating matrix inverses. The top two Fisher eigenvalues were $9.082$ and $4.128$. Our directions matched scikit-learn's LDA directions up to sign and scale; $|\cos\theta|=1.000$ for both directions.
+
+\smallfig{0.88}{B_pca_vs_lda.png}
+\captionof{figure}{PCA preserves overall variance; LDA gives clearer separation between the Wine classes.}
+
+\textbf{Scenario takeaway.} Use PCA when the goal is to preserve overall variation without labels. Use LDA when class labels are available and the goal is class separation. PCA may retain large within-class variation, while LDA directly compares between-class and within-class spread.
+\newpage
+
+% PAGE 8: B5 conclusion refs
+\newpage
+\subsection{B5. Spectral graph partitioning}
+We selected classes 0 and 1 (130 samples) and built a symmetric $k$-nearest-neighbour graph using pairwise Euclidean distances. The class labels were kept aside while constructing and partitioning the graph, and were used only to evaluate the final split. Its adjacency matrix is $W$, degree matrix is $D$, and graph Laplacian is
+\[
+L=D-W.
+\]
+For any vector $x$,
+\[
+x^\top Lx=\sum_i d_i x_i^2-\sum_{i,j}W_{ij}x_ix_j
+=\frac12\sum_{i,j}W_{ij}(x_i-x_j)^2
+=\sum_{(i,j)\in E}(x_i-x_j)^2\geq0.
+\]
+Each undirected edge is counted twice in the double sum. Thus $L$ is positive semidefinite and $L\mathbf{1}=0$. For a binary vector with entries $+1$ and $-1$, $x^\top Lx$ is proportional to the cut size. Minimising it with $x\perp\mathbf{1}$ is a continuous relaxation of the discrete minimum-cut problem. The solution is the eigenvector for the second-smallest eigenvalue, called the \textbf{Fiedler vector}. We computed it using power iteration on $\sigma I-L$, projecting out the constant vector at each step, then used its signs to divide the graph into two groups. For $k=10$, exactly one eigenvalue was numerically zero, confirming that the graph is connected.
+
+\smallfigshort{0.55}{B_spectral_partition.png}
+\captionof{figure}{Spectral partition for $k=10$; the four disagreements with the true labels are near the class boundary.}
+
+\begin{table}[H]\centering\small
+\caption{Effect of neighbourhood size}
+\begin{tabular}{|r|c|r|r|r|c|r|}
+\hline
+$k$ & Connected & Edges & $\lambda_2$ & Cut edges & Group sizes & Accuracy\\
+\hline
+5 & Yes & 471 & 0.2867 & 20 & 64 / 66 & 96.15\%\\
+10 & Yes & 914 & 0.9616 & 65 & 63 / 67 & 96.92\%\\
+20 & Yes & 1787 & 2.7523 & 156 & 61 / 69 & 98.46\%\\
+\hline
+\end{tabular}
+\end{table}
+
+The zero-mean constraint removes the trivial constant vector. For a discrete $+1/-1$ vector it corresponds to equal-sized groups; after relaxing to real values, sign rounding does not guarantee equal group sizes. A larger $k$ connects more points and increases $\lambda_2$, but too many long-range edges can hide local cluster structure.
+
+\textbf{Scenario takeaways (Part B).}
+\begin{itemize}
+\item Use power iteration for a simple dominant-eigenvector estimate; use RQI to refine an estimate when the starting vector is already close.
+\item Use PCA for variance preservation and LDA for labelled class separation.
+\item In spectral partitioning, small $k$ may leave weak connections; larger $k$ improves connectivity but can add links between different clusters.
+\end{itemize}
+
+\section*{Conclusion}
+This project shows how we can use linear algebra to solve practical data problems. In Part A, normal equations, QR and gradient descent produced almost identical regression results, while conditioning explained their numerical behaviour. In Part B, the Rayleigh quotient connected eigenvalue methods with PCA, LDA and graph partitioning. The results also show why scaling, orthogonality, eigenvector initialisation and graph construction matter.
+
+\section*{References}
+{\small
+[1] G. Strang, \textit{Introduction to Linear Algebra}, 5th ed., 2016.\par
+[2] L. N. Trefethen and D. Bau, \textit{Numerical Linear Algebra}, SIAM, 1997.\par
+[3] G. H. Golub and C. F. Van Loan, \textit{Matrix Computations}, 4th ed., 2013.\par
+[4] C. M. Bishop, \textit{Pattern Recognition and Machine Learning}, 2006.\par
+[5] U. von Luxburg, ``A Tutorial on Spectral Clustering,'' \textit{Statistics and Computing}, 2007.\par
+[6] UCI Machine Learning Repository, Auto MPG dataset.\par
+[7] UCI Machine Learning Repository, Wine dataset.\par
+[8] F. Pedregosa et al., ``Scikit-learn: Machine Learning in Python,'' \textit{JMLR}, 2011.
+}
+\end{document}
